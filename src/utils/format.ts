@@ -1,10 +1,9 @@
-export type CurrencyCode = "USD" | "EUR" | "GBP" | "NGN";
+export type CurrencyCode = "USD" | "EUR" | "GBP";
 
 const CURRENCY_SYMBOLS: Record<CurrencyCode, string> = {
   USD: "$",
   EUR: "€",
   GBP: "£",
-  NGN: "₦",
 };
 
 export function formatCurrency(

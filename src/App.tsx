@@ -40,7 +40,7 @@ import {
 } from "./utils/format";
 import {
   formatRange,
-  getImpactCostTiers,
+  IMPACT_COST_TIERS,
   matchQualitativeLevel,
   RISK_REDUCTION_TIERS,
   THREAT_FREQUENCY_TIERS,
@@ -201,10 +201,7 @@ export function App() {
     [state.scenarios]
   );
 
-  const impactTiers = useMemo(
-    () => getImpactCostTiers(state.currency),
-    [state.currency]
-  );
+  const impactTiers = IMPACT_COST_TIERS;
 
   const handleProfileChange = (profileId: EnterpriseProfileId) => {
     const profile = getEnterpriseProfile(profileId);
@@ -219,7 +216,7 @@ export function App() {
   };
 
   const handleStartCalculator = (focusId?: string) => {
-    if (focusId === "banking-onprem-ngn" || focusId === "global-usd") {
+    if (focusId === "banking-onprem-usd" || focusId === "global-usd") {
       handleProfileChange(focusId);
     } else if (focusId) {
       setState((prev) => ({
@@ -398,7 +395,6 @@ export function App() {
             <option value="USD">USD ($)</option>
             <option value="EUR">EUR (€)</option>
             <option value="GBP">GBP (£)</option>
-            <option value="NGN">NGN (₦)</option>
           </select>
 
           {page === "calculator" && (
@@ -482,8 +478,8 @@ export function App() {
                   <option value="global-usd">
                     Global Hybrid Enterprise (USD)
                   </option>
-                  <option value="banking-onprem-ngn">
-                    On-Premises Banking &amp; Financial Services (NGN)
+                  <option value="banking-onprem-usd">
+                    On-Premises Banking &amp; Financial Services (USD)
                   </option>
                 </select>
               </label>

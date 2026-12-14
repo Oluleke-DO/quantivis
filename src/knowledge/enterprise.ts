@@ -5,7 +5,7 @@ import type {
 } from "../quantivis_core";
 import type { CurrencyCode } from "../utils/format";
 import {
-  IMPACT_COST_TIERS_NGN,
+  IMPACT_COST_TIERS,
   RISK_REDUCTION_TIERS,
   THREAT_FREQUENCY_TIERS,
   VULNERABILITY_TIERS,
@@ -15,7 +15,7 @@ const LOW = { ...RISK_REDUCTION_TIERS[0].range };
 const MED = { ...RISK_REDUCTION_TIERS[1].range };
 const HIGH = { ...RISK_REDUCTION_TIERS[2].range };
 
-export type EnterpriseProfileId = "global-usd" | "banking-onprem-ngn";
+export type EnterpriseProfileId = "global-usd" | "banking-onprem-usd";
 
 export interface EnterpriseProfile {
   id: EnterpriseProfileId;
@@ -146,14 +146,18 @@ export function getDefaultEnterpriseControls(): EnterpriseControl[] {
   ];
 }
 
-export function getOnPremBankingNgnProfile(): EnterpriseProfile {
+/**
+ * On-Premises Banking & Financial Services profile in USD
+ * (security tooling costs converted from NGN benchmarks at ~₦1,380/$1).
+ */
+export function getOnPremBankingUsdProfile(): EnterpriseProfile {
   const scenarios: EnterpriseScenario[] = [
     {
       id: "onprem-ransomware",
       name: "Core Banking & On-Prem Ransomware",
       threatFrequencyPerYear: { ...THREAT_FREQUENCY_TIERS[1].range },
       controlFailureRatePct: { ...VULNERABILITY_TIERS[1].range },
-      impactCost: { ...IMPACT_COST_TIERS_NGN[2].range },
+      impactCost: { ...IMPACT_COST_TIERS[2].range },
       enabled: true,
     },
     {
@@ -161,7 +165,7 @@ export function getOnPremBankingNgnProfile(): EnterpriseProfile {
       name: "Privileged Access & Core DB Compromise",
       threatFrequencyPerYear: { ...THREAT_FREQUENCY_TIERS[1].range },
       controlFailureRatePct: { ...VULNERABILITY_TIERS[1].range },
-      impactCost: { ...IMPACT_COST_TIERS_NGN[2].range },
+      impactCost: { ...IMPACT_COST_TIERS[2].range },
       enabled: true,
     },
     {
@@ -169,7 +173,7 @@ export function getOnPremBankingNgnProfile(): EnterpriseProfile {
       name: "Payment Switch / API & BEC Fraud",
       threatFrequencyPerYear: { ...THREAT_FREQUENCY_TIERS[2].range },
       controlFailureRatePct: { ...VULNERABILITY_TIERS[1].range },
-      impactCost: { ...IMPACT_COST_TIERS_NGN[1].range },
+      impactCost: { ...IMPACT_COST_TIERS[1].range },
       enabled: true,
     },
     {
@@ -177,7 +181,7 @@ export function getOnPremBankingNgnProfile(): EnterpriseProfile {
       name: "Data Exfiltration & Regulatory Fines (NDPA/PCI)",
       threatFrequencyPerYear: { ...THREAT_FREQUENCY_TIERS[1].range },
       controlFailureRatePct: { ...VULNERABILITY_TIERS[1].range },
-      impactCost: { ...IMPACT_COST_TIERS_NGN[1].range },
+      impactCost: { ...IMPACT_COST_TIERS[1].range },
       enabled: false,
     },
     {
@@ -185,7 +189,7 @@ export function getOnPremBankingNgnProfile(): EnterpriseProfile {
       name: "Hybrid Cloud & Fintech Integration Breach",
       threatFrequencyPerYear: { ...THREAT_FREQUENCY_TIERS[0].range },
       controlFailureRatePct: { ...VULNERABILITY_TIERS[1].range },
-      impactCost: { ...IMPACT_COST_TIERS_NGN[1].range },
+      impactCost: { ...IMPACT_COST_TIERS[1].range },
       enabled: false,
     },
   ];
@@ -196,7 +200,7 @@ export function getOnPremBankingNgnProfile(): EnterpriseProfile {
       name: "Privileged Access Management (PAM)",
       category: "SOC",
       capex: 0,
-      annualOpex: 90_000_000,
+      annualOpex: 65_000,
       horizonYears: 1,
       effectivenessByScenario: {
         "pam-db-compromise": { ...HIGH },
@@ -206,25 +210,11 @@ export function getOnPremBankingNgnProfile(): EnterpriseProfile {
       enabled: true,
     },
     {
-      id: "bank-dam",
-      name: "Database Activity Monitoring (DAM)",
-      category: "TIS",
-      capex: 0,
-      annualOpex: 200_000_000,
-      horizonYears: 1,
-      effectivenessByScenario: {
-        "pam-db-compromise": { ...HIGH },
-        "dlp-regulatory": { ...MED },
-        "payment-api-fraud": { ...LOW },
-      },
-      enabled: true,
-    },
-    {
       id: "bank-ndr",
       name: "Network Detection & Response (NDR)",
       category: "TIS",
       capex: 0,
-      annualOpex: 170_000_000,
+      annualOpex: 125_000,
       horizonYears: 1,
       effectivenessByScenario: {
         "onprem-ransomware": { ...HIGH },
@@ -238,7 +228,7 @@ export function getOnPremBankingNgnProfile(): EnterpriseProfile {
       name: "Email Security & Phishing Defense",
       category: "SOC",
       capex: 0,
-      annualOpex: 176_000_000,
+      annualOpex: 128_000,
       horizonYears: 1,
       effectivenessByScenario: {
         "payment-api-fraud": { ...HIGH },
@@ -247,11 +237,25 @@ export function getOnPremBankingNgnProfile(): EnterpriseProfile {
       enabled: true,
     },
     {
+      id: "bank-dam",
+      name: "Database Activity Monitoring (DAM)",
+      category: "TIS",
+      capex: 0,
+      annualOpex: 145_000,
+      horizonYears: 1,
+      effectivenessByScenario: {
+        "pam-db-compromise": { ...HIGH },
+        "dlp-regulatory": { ...MED },
+        "payment-api-fraud": { ...LOW },
+      },
+      enabled: true,
+    },
+    {
       id: "bank-dlp",
       name: "Data Classification & DLP",
       category: "SOC",
       capex: 0,
-      annualOpex: 220_000_000,
+      annualOpex: 160_000,
       horizonYears: 1,
       effectivenessByScenario: {
         "dlp-regulatory": { ...HIGH },
@@ -265,7 +269,7 @@ export function getOnPremBankingNgnProfile(): EnterpriseProfile {
       name: "AppSec (SAST/DAST) & Red Team Testing",
       category: "AppSec",
       capex: 0,
-      annualOpex: 350_000_000,
+      annualOpex: 250_000,
       horizonYears: 1,
       effectivenessByScenario: {
         "payment-api-fraud": { ...HIGH },
@@ -279,7 +283,7 @@ export function getOnPremBankingNgnProfile(): EnterpriseProfile {
       name: "East-West Micro-Segmentation",
       category: "SOC",
       capex: 0,
-      annualOpex: 870_000_000,
+      annualOpex: 630_000,
       horizonYears: 1,
       effectivenessByScenario: {
         "onprem-ransomware": { ...HIGH },
@@ -293,7 +297,7 @@ export function getOnPremBankingNgnProfile(): EnterpriseProfile {
       name: "Managed SOC, SIEM & Anti-Ransomware",
       category: "SOC",
       capex: 0,
-      annualOpex: 2_700_000_000,
+      annualOpex: 1_975_000,
       horizonYears: 1,
       effectivenessByScenario: {
         "onprem-ransomware": { ...HIGH },
@@ -307,12 +311,12 @@ export function getOnPremBankingNgnProfile(): EnterpriseProfile {
   ];
 
   return {
-    id: "banking-onprem-ngn",
-    name: "On-Premises Banking & Financial Services (NGN)",
+    id: "banking-onprem-usd",
+    name: "On-Premises Banking & Financial Services (USD)",
     description:
-      "Calibrated for on-prem core banking, payment switches, PAM, DAM, NDR, and Managed SOC in Nigerian Naira.",
-    currency: "NGN",
-    budgetCap: 3_500_000_000,
+      "Calibrated for on-prem core banking, payment switches, PAM, DAM, NDR, and Managed SOC (security tooling in USD).",
+    currency: "USD",
+    budgetCap: 2_500_000,
     scenarios,
     controls,
   };
@@ -321,8 +325,8 @@ export function getOnPremBankingNgnProfile(): EnterpriseProfile {
 export function getEnterpriseProfile(
   profileId: EnterpriseProfileId
 ): EnterpriseProfile {
-  if (profileId === "banking-onprem-ngn") {
-    return getOnPremBankingNgnProfile();
+  if (profileId === "banking-onprem-usd") {
+    return getOnPremBankingUsdProfile();
   }
   return {
     id: "global-usd",
