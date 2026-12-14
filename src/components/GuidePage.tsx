@@ -108,12 +108,8 @@ export function GuidePage({ currency, onStartCalculator }: GuidePageProps) {
                 allowance for this risk.
               </li>
               <li>
-                <strong>CapEx &amp; OpEx/yr:</strong> Upfront setup cost (CapEx)
-                plus yearly subscription/support cost (OpEx).
-              </li>
-              <li>
-                <strong>Horizon (yr):</strong> How many years the upfront cost
-                lasts (usually 3 years).
+                <strong>Annual Cost (OpEx/yr):</strong> How much the tool
+                costs per year (subscription, licensing, or managed service).
               </li>
               <li>
                 <strong>Risk reduction:</strong> Pick{" "}

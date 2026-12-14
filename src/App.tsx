@@ -50,6 +50,17 @@ interface PersistedState {
   controls: ControlExpenditure[];
 }
 
+function normalizeOpexControls(
+  controls: ControlExpenditure[]
+): ControlExpenditure[] {
+  return controls.map((c) => ({
+    ...c,
+    capex: 0,
+    annualOpex: Math.round(calculateAnnualizedTco(c)),
+    horizonYears: 1,
+  }));
+}
+
 function getInitialState(): PersistedState {
   const fromHash = decodeStateFromHash<PersistedState>(window.location.hash);
   if (fromHash && fromHash.scenario && Array.isArray(fromHash.controls)) {
@@ -61,7 +72,7 @@ function getInitialState(): PersistedState {
     currency: "USD",
     budgetCap: first.defaultBudgetCap,
     scenario: structuredClone(first.scenario),
-    controls: structuredClone(first.controls),
+    controls: normalizeOpexControls(structuredClone(first.controls)),
   };
 }
 
@@ -190,7 +201,7 @@ export function App() {
       presetId: preset.id,
       budgetCap: preset.defaultBudgetCap,
       scenario: structuredClone(preset.scenario),
-      controls: structuredClone(preset.controls),
+      controls: normalizeOpexControls(structuredClone(preset.controls)),
     }));
   };
 
@@ -207,10 +218,10 @@ export function App() {
       id: `custom-${Date.now()}`,
       name: "New Security Initiative",
       category: "Custom",
-      capex: 25_000,
-      annualOpex: 35_000,
-      horizonYears: 3,
-      riskReductionPct: { low: 20, likely: 35, high: 50 },
+      capex: 0,
+      annualOpex: 45_000,
+      horizonYears: 1,
+      riskReductionPct: { ...RISK_REDUCTION_TIERS[1].range },
       enabled: true,
     };
     setState((prev) => ({
@@ -538,54 +549,22 @@ export function App() {
                       </span>
                     </div>
 
-                    <div className="triple-grid">
-                      <label className="mini-field">
-                        <span>CapEx</span>
-                        <input
-                          type="number"
-                          min={0}
-                          step={5000}
-                          value={c.capex}
-                          onChange={(e) =>
-                            handleUpdateControl(c.id, {
-                              capex: Math.max(0, Number(e.target.value) || 0),
-                            })
-                          }
-                        />
-                      </label>
-                      <label className="mini-field">
-                        <span>OpEx/yr</span>
-                        <input
-                          type="number"
-                          min={0}
-                          step={5000}
-                          value={c.annualOpex}
-                          onChange={(e) =>
-                            handleUpdateControl(c.id, {
-                              annualOpex: Math.max(0, Number(e.target.value) || 0),
-                            })
-                          }
-                        />
-                      </label>
-                      <label className="mini-field">
-                        <span>Horizon (yr)</span>
-                        <input
-                          type="number"
-                          min={1}
-                          max={10}
-                          step={1}
-                          value={c.horizonYears}
-                          onChange={(e) =>
-                            handleUpdateControl(c.id, {
-                              horizonYears: Math.max(
-                                1,
-                                Number(e.target.value) || 1
-                              ),
-                            })
-                          }
-                        />
-                      </label>
-                    </div>
+                    <label className="mini-field">
+                      <span>Annual Cost (OpEx/yr)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step={5000}
+                        value={Math.round(tco)}
+                        onChange={(e) =>
+                          handleUpdateControl(c.id, {
+                            capex: 0,
+                            annualOpex: Math.max(0, Number(e.target.value) || 0),
+                            horizonYears: 1,
+                          })
+                        }
+                      />
+                    </label>
 
                     <QualitativeSelector
                       label="Risk reduction"
@@ -647,9 +626,9 @@ export function App() {
                     <small>/yr</small>
                   </strong>
                   <span className="kpi-sub">
-                    CapEx {formatCurrency(result.totalCapex, state.currency)} •
-                    OpEx {formatCurrency(result.totalAnnualOpex, state.currency)}
-                    /yr
+                    {result.selectedControls.length} control
+                    {result.selectedControls.length === 1 ? "" : "s"} selected •
+                    Annual OpEx
                   </span>
                 </div>
 
