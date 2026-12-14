@@ -137,12 +137,7 @@ function QualitativeSelector({
 type AppPage = "guide" | "calculator";
 
 export function App() {
-  const [page, setPage] = useState<AppPage>(() => {
-    const fromHash = decodeStateFromHash<PersistedState>(window.location.hash);
-    return fromHash && Array.isArray(fromHash.scenarios)
-      ? "calculator"
-      : "guide";
-  });
+  const [page, setPage] = useState<AppPage>("calculator");
   const [state, setState] = useState<PersistedState>(getInitialState);
   const [expandedScenarioId, setExpandedScenarioId] = useState<string | null>(
     "onprem-ransomware"
@@ -410,7 +405,7 @@ export function App() {
           <div>
             <h1>Quantivis</h1>
             <p className="subtitle">
-              Open-source CISO budget &amp; cyber risk quantification
+              Quick &amp; dirty cyber risk &amp; ROI quantifier for CISOs
             </p>
           </div>
           <span
@@ -485,21 +480,21 @@ export function App() {
       <nav className="page-tabs no-print" aria-label="Application pages">
         <button
           type="button"
-          className={`page-tab ${page === "guide" ? "page-tab-active" : ""}`}
-          onClick={() => setPage("guide")}
-        >
-          <BookOpen size={16} />
-          <span>1. Easy Guide (Start Here)</span>
-        </button>
-        <button
-          type="button"
           className={`page-tab ${
             page === "calculator" ? "page-tab-active" : ""
           }`}
           onClick={() => setPage("calculator")}
         >
           <Calculator size={16} />
-          <span>2. Enterprise Risk &amp; Budget Calculator</span>
+          <span>1. Enterprise Risk &amp; Budget Calculator</span>
+        </button>
+        <button
+          type="button"
+          className={`page-tab ${page === "guide" ? "page-tab-active" : ""}`}
+          onClick={() => setPage("guide")}
+        >
+          <BookOpen size={16} />
+          <span>2. Easy Guide (How It Works)</span>
         </button>
       </nav>
 
