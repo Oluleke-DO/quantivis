@@ -1,0 +1,281 @@
+# Quantivis Knowledge Library — Starter CISO Scenarios & Control Benchmarks
+# All numbers are editable starting points for mid-market / enterprise calibration.
+
+presets:
+  - id: ransomware-core
+    name: Ransomware on Core Infrastructure
+    description: Encryption and extortion of production servers, identity systems, or backups.
+    defaultBudgetCap: 250000
+    scenario:
+      id: ransomware-core
+      name: Ransomware on Core Infrastructure
+      description: Disruption of core operations, incident response, recovery, and extortion/regulatory exposure.
+      threatFrequencyPerYear:
+        low: 0.5
+        likely: 1.5
+        high: 4.0
+      controlFailureRatePct:
+        low: 12
+        likely: 25
+        high: 45
+      impactCost:
+        low: 400000
+        likely: 1400000
+        high: 4500000
+    controls:
+      - id: immutable-backups
+        name: Immutable Offline Backups
+        category: Resilience
+        description: Air-gapped / WORM backups with quarterly recovery drills.
+        capex: 60000
+        annualOpex: 45000
+        horizonYears: 3
+        riskReductionPct:
+          low: 35
+          likely: 50
+          high: 65
+        enabled: true
+      - id: edr-mdr
+        name: Managed EDR / 24x7 MDR
+        category: Endpoint
+        description: Endpoint detection & response with 24/7 containment SLA.
+        capex: 35000
+        annualOpex: 110000
+        horizonYears: 3
+        riskReductionPct:
+          low: 40
+          likely: 55
+          high: 70
+        enabled: true
+      - id: phishing-mfa
+        name: Phishing-Resistant MFA (FIDO2)
+        category: Identity
+        description: Hardware/passkey MFA for all admins, VPN, and remote access.
+        capex: 45000
+        annualOpex: 30000
+        horizonYears: 3
+        riskReductionPct:
+          low: 30
+          likely: 45
+          high: 60
+        enabled: true
+      - id: network-segmentation
+        name: East-West Micro-Segmentation
+        category: Network
+        description: Isolate tier-0 identity and backup networks from user workstations.
+        capex: 140000
+        annualOpex: 55000
+        horizonYears: 3
+        riskReductionPct:
+          low: 25
+          likely: 40
+          high: 55
+        enabled: true
+
+  - id: bec-wire-fraud
+    name: Business Email Compromise (BEC) & Wire Fraud
+    description: Account takeover or executive impersonation leading to fraudulent payments.
+    defaultBudgetCap: 120000
+    scenario:
+      id: bec-wire-fraud
+      name: Business Email Compromise (BEC) & Wire Fraud
+      description: Unauthorized wire transfers, invoice manipulation, and mailbox exfiltration.
+      threatFrequencyPerYear:
+        low: 2.0
+        likely: 6.0
+        high: 15.0
+      controlFailureRatePct:
+        low: 5
+        likely: 15
+        high: 30
+      impactCost:
+        low: 50000
+        likely: 220000
+        high: 900000
+    controls:
+      - id: fido2-finance
+        name: FIDO2 MFA + Conditional Access
+        category: Identity
+        description: Enforce phishing-resistant MFA across M365/Google Workspace.
+        capex: 25000
+        annualOpex: 20000
+        horizonYears: 3
+        riskReductionPct:
+          low: 50
+          likely: 65
+          high: 80
+        enabled: true
+      - id: email-api-sec
+        name: API-Based Email Security + DMARC
+        category: Email
+        description: Behavioral BEC detection and strict DMARC enforcement.
+        capex: 15000
+        annualOpex: 42000
+        horizonYears: 3
+        riskReductionPct:
+          low: 35
+          likely: 50
+          high: 65
+        enabled: true
+      - id: payment-callback
+        name: Out-of-Band Payment Verification
+        category: Process
+        description: Dual-approval and voice callback for bank detail changes.
+        capex: 10000
+        annualOpex: 12000
+        horizonYears: 3
+        riskReductionPct:
+          low: 40
+          likely: 55
+          high: 70
+        enabled: true
+
+  - id: cloud-data-breach
+    name: Cloud Data Breach (IAM / Storage Misconfiguration)
+    description: Unauthorized access to sensitive customer or IP data in cloud environments.
+    defaultBudgetCap: 200000
+    scenario:
+      id: cloud-data-breach
+      name: Cloud Data Breach (IAM / Storage Misconfiguration)
+      description: Publicly exposed buckets, over-privileged roles, or leaked cloud credentials.
+      threatFrequencyPerYear:
+        low: 0.4
+        likely: 1.2
+        high: 3.0
+      controlFailureRatePct:
+        low: 10
+        likely: 22
+        high: 40
+      impactCost:
+        low: 350000
+        likely: 1200000
+        high: 5000000
+    controls:
+      - id: cspm-ciam
+        name: CSPM + Automated Guardrails
+        category: Cloud
+        description: Continuous posture checks and auto-remediation of public storage/IAM.
+        capex: 30000
+        annualOpex: 75000
+        horizonYears: 3
+        riskReductionPct:
+          low: 40
+          likely: 55
+          high: 70
+        enabled: true
+      - id: pam-jit
+        name: Just-in-Time Cloud PAM
+        category: Identity
+        description: Eliminate standing admin privileges with ephemeral access.
+        capex: 40000
+        annualOpex: 55000
+        horizonYears: 3
+        riskReductionPct:
+          low: 30
+          likely: 45
+          high: 60
+        enabled: true
+      - id: secrets-scanning
+        name: Secrets Scanning & Rotation
+        category: AppSec
+        description: Pre-commit & CI/CD secret detection with automated vault rotation.
+        capex: 20000
+        annualOpex: 30000
+        horizonYears: 3
+        riskReductionPct:
+          low: 25
+          likely: 40
+          high: 55
+        enabled: true
+
+  - id: third-party-saas
+    name: Third-Party / SaaS Vendor Compromise
+    description: Breach originating from an integrated vendor, OAuth app, or managed provider.
+    defaultBudgetCap: 150000
+    scenario:
+      id: third-party-saas
+      name: Third-Party / SaaS Vendor Compromise
+      description: Supply-chain or SaaS integration breach exposing shared data or access.
+      threatFrequencyPerYear:
+        low: 0.3
+        likely: 1.0
+        high: 2.5
+      controlFailureRatePct:
+        low: 15
+        likely: 30
+        high: 50
+      impactCost:
+        low: 200000
+        likely: 800000
+        high: 2800000
+    controls:
+      - id: saas-oauth-gov
+        name: SaaS & OAuth Governance (SSPM)
+        category: SaaS
+        description: Audit and restrict third-party OAuth scopes and dormant integrations.
+        capex: 20000
+        annualOpex: 45000
+        horizonYears: 3
+        riskReductionPct:
+          low: 35
+          likely: 50
+          high: 65
+        enabled: true
+      - id: vendor-tiering
+        name: Continuous TPRM & Least-Privilege APIs
+        category: Governance
+        description: Automated vendor attack-surface monitoring and scoped data sharing.
+        capex: 25000
+        annualOpex: 40000
+        horizonYears: 3
+        riskReductionPct:
+          low: 25
+          likely: 40
+          high: 55
+        enabled: true
+
+  - id: edge-vuln-exploit
+    name: Unpatched Internet-Facing Vulnerability
+    description: Exploitation of exposed VPN, firewall, or web application CVEs.
+    defaultBudgetCap: 160000
+    scenario:
+      id: edge-vuln-exploit
+      name: Unpatched Internet-Facing Vulnerability
+      description: Rapid exploitation of zero-day or n-day perimeter vulnerabilities.
+      threatFrequencyPerYear:
+        low: 1.0
+        likely: 3.0
+        high: 7.0
+      controlFailureRatePct:
+        low: 8
+        likely: 18
+        high: 35
+      impactCost:
+        low: 180000
+        likely: 650000
+        high: 2200000
+    controls:
+      - id: eam-patch-sla
+        name: Attack Surface Mgmt + 48h Critical SLA
+        category: Vulnerability
+        description: External discovery with automated ticketing for internet-facing CVEs.
+        capex: 25000
+        annualOpex: 50000
+        horizonYears: 3
+        riskReductionPct:
+          low: 40
+          likely: 55
+          high: 70
+        enabled: true
+      - id: ztna-edge
+        name: Replace Legacy VPN with ZTNA
+        category: Network
+        description: Remove exposed VPN appliances behind identity-aware proxy.
+        capex: 50000
+        annualOpex: 65000
+        horizonYears: 3
+        riskReductionPct:
+          low: 45
+          likely: 60
+          high: 75
+        enabled: true
