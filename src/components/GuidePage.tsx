@@ -56,11 +56,13 @@ export function GuidePage({ currency, onStartCalculator }: GuidePageProps) {
       {/* SECTION 1: WHAT TO INPUT */}
       <section className="guide-section">
         <div className="guide-section-head">
-          <h3>Part 1: What You Need to Enter (No PhD Required)</h3>
+          <h3>Part 1: What You Need to Enter (No Math Required)</h3>
           <p>
-            Don&apos;t worry about exact numbers. Every input uses three simple
-            guesses: <strong>Low</strong> (best case), <strong>Likely</strong>{" "}
-            (most realistic), and <strong>High</strong> (worst case).
+            For the threat scenario, just pick{" "}
+            <strong>Low, Medium, High, or Critical</strong>. Quantivis
+            automatically translates your choice into calibrated statistical
+            ranges behind the scenes (click <strong>Show FAIR Math</strong> on
+            the calculator anytime to see the exact numbers).
           </p>
         </div>
 
@@ -72,23 +74,21 @@ export function GuidePage({ currency, onStartCalculator }: GuidePageProps) {
             </div>
             <p className="guide-muted">
               Pick a ready-made scenario from the dropdown (like{" "}
-              <em>Ransomware</em> or <em>Wire Fraud</em>), or tweak the 3
-              numbers:
+              <em>Ransomware</em> or <em>Wire Fraud</em>), then choose{" "}
+              <strong>Low / Medium / High / Critical</strong> for:
             </p>
             <ul className="guide-list">
               <li>
-                <strong>Threat attempts per year:</strong> How many times a year
-                do attackers try this? <em>(Example: 1 to 4 times a year.)</em>
+                <strong>How often is this attacked?</strong> Rare (Low) up to
+                Constant (Critical).
               </li>
               <li>
-                <strong>Current control failure rate (%):</strong> Out of 100
-                attempts, how many slip past your current defenses?{" "}
-                <em>(Example: 25% means 1 in 4 gets through.)</em>
+                <strong>How easy is it to get past current defenses?</strong>{" "}
+                Strong defenses (Low failure) up to Exposed (Critical).
               </li>
               <li>
-                <strong>Financial loss per incident:</strong> If an attack
-                succeeds, what is the total bill—downtime, IT recovery, legal,
-                and lost business?
+                <strong>How big is the financial hit if it happens?</strong>{" "}
+                Minor cleanup (Low) up to Catastrophic (Critical).
               </li>
             </ul>
           </div>

@@ -776,3 +776,82 @@ th {
   border-color: rgba(56, 189, 248, 0.22);
 }
 
+/* Qualitative Low / Medium / High / Critical selector */
+.qual-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+}
+
+.qual-btn {
+  padding: 0.44rem 0.35rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.qual-btn:hover {
+  color: var(--text);
+  border-color: #475569;
+}
+
+.qual-active.qual-low {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.qual-active.qual-medium {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.qual-active.qual-high {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.qual-active.qual-critical {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: var(--red);
+  color: #fca5a5;
+}
+
+.qual-summary {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.qual-custom-tag {
+  font-size: 0.7rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--accent);
+}
+
+.math-table-wrap {
+  margin-top: 0.85rem;
+  overflow-x: auto;
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+}
+
+.math-table {
+  font-size: 0.78rem;
+}
+
+.math-table th,
+.math-table td {
+  padding: 0.45rem 0.5rem;
+}
+
+

@@ -31,6 +31,14 @@ import {
   formatPct,
   type CurrencyCode,
 } from "./utils/format";
+import {
+  formatRange,
+  IMPACT_COST_TIERS,
+  matchQualitativeLevel,
+  THREAT_FREQUENCY_TIERS,
+  VULNERABILITY_TIERS,
+  type QualitativeOption,
+} from "./utils/qualitative";
 import type { WorkerRequest, WorkerResponse } from "./worker/simWorker";
 
 interface PersistedState {
@@ -122,6 +130,57 @@ function ThreePointRow({
           />
         </label>
       </div>
+    </div>
+  );
+}
+
+interface QualitativeSelectorProps {
+  label: string;
+  question: string;
+  tiers: QualitativeOption[];
+  value: ThreePointEstimate;
+  onSelectTier: (next: ThreePointEstimate) => void;
+}
+
+function QualitativeSelector({
+  label,
+  question,
+  tiers,
+  value,
+  onSelectTier,
+}: QualitativeSelectorProps) {
+  const activeLevel = matchQualitativeLevel(value, tiers);
+  const activeTier = tiers.find((t) => t.level === activeLevel);
+
+  return (
+    <div className="field-group">
+      <div className="field-header">
+        <span className="field-label">{label}</span>
+        {activeLevel === "custom" && (
+          <span className="qual-custom-tag">Preset / Custom</span>
+        )}
+      </div>
+      <span className="field-hint">{question}</span>
+      <div className="qual-grid" role="group" aria-label={label}>
+        {tiers.map((tier) => {
+          const isActive = activeLevel === tier.level;
+          return (
+            <button
+              key={tier.level}
+              type="button"
+              className={`qual-btn qual-${tier.level} ${
+                isActive ? "qual-active" : ""
+              }`}
+              onClick={() => onSelectTier({ ...tier.range })}
+            >
+              {tier.label}
+            </button>
+          );
+        })}
+      </div>
+      {activeTier && (
+        <span className="qual-summary">{activeTier.plainSummary}</span>
+      )}
     </div>
   );
 }
@@ -401,12 +460,12 @@ export function App() {
               />
             </label>
 
-            <ThreePointRow
-              label="Threat attempts per year"
-              hint="FAIR: TEF"
-              step={0.1}
+            <QualitativeSelector
+              label="How often is this attacked?"
+              question="Threat attempts per year"
+              tiers={THREAT_FREQUENCY_TIERS}
               value={state.scenario.threatFrequencyPerYear}
-              onChange={(next) =>
+              onSelectTier={(next) =>
                 setState((prev) => ({
                   ...prev,
                   scenario: { ...prev.scenario, threatFrequencyPerYear: next },
@@ -414,13 +473,12 @@ export function App() {
               }
             />
 
-            <ThreePointRow
-              label="Current control failure rate (%)"
-              hint="FAIR: Vulnerability"
-              step={1}
-              max={100}
+            <QualitativeSelector
+              label="How easy is it to get past current defenses?"
+              question="Current control failure rate"
+              tiers={VULNERABILITY_TIERS}
               value={state.scenario.controlFailureRatePct}
-              onChange={(next) =>
+              onSelectTier={(next) =>
                 setState((prev) => ({
                   ...prev,
                   scenario: { ...prev.scenario, controlFailureRatePct: next },
@@ -428,12 +486,12 @@ export function App() {
               }
             />
 
-            <ThreePointRow
-              label={`Financial loss per incident (${state.currency})`}
-              hint="FAIR: Loss Magnitude"
-              step={10000}
+            <QualitativeSelector
+              label="How big is the financial hit if it happens?"
+              question={`Financial loss per incident (${state.currency})`}
+              tiers={IMPACT_COST_TIERS}
               value={state.scenario.impactCost}
-              onChange={(next) =>
+              onSelectTier={(next) =>
                 setState((prev) => ({
                   ...prev,
                   scenario: { ...prev.scenario, impactCost: next },
@@ -684,7 +742,9 @@ export function App() {
                 <div className="panel math-panel">
                   <h3>FAIR + Monte Carlo Transparency</h3>
                   <p>
-                    Quantivis runs{" "}
+                    Quantivis maps your qualitative choices (
+                    <strong>Low / Medium / High / Critical</strong>) to
+                    calibrated 3-point ranges and runs{" "}
                     <strong>
                       {DEFAULT_CONFIG.iterations.toLocaleString()} deterministic
                       iterations
@@ -694,7 +754,55 @@ export function App() {
                   </p>
                   <ul>
                     <li>
-                      <strong>Sampling:</strong> Each Low/Likely/High input is
+                      <strong>Active Threat Frequency (TEF):</strong>{" "}
+                      <code>
+                        {formatRange(
+                          state.scenario.threatFrequencyPerYear,
+                          "attempts",
+                          state.currency
+                        )}
+                      </code>{" "}
+                      (
+                      {matchQualitativeLevel(
+                        state.scenario.threatFrequencyPerYear,
+                        THREAT_FREQUENCY_TIERS
+                      ).toUpperCase()}
+                      )
+                    </li>
+                    <li>
+                      <strong>Active Vulnerability (Failure Rate):</strong>{" "}
+                      <code>
+                        {formatRange(
+                          state.scenario.controlFailureRatePct,
+                          "pct",
+                          state.currency
+                        )}
+                      </code>{" "}
+                      (
+                      {matchQualitativeLevel(
+                        state.scenario.controlFailureRatePct,
+                        VULNERABILITY_TIERS
+                      ).toUpperCase()}
+                      )
+                    </li>
+                    <li>
+                      <strong>Active Loss Magnitude (Impact):</strong>{" "}
+                      <code>
+                        {formatRange(
+                          state.scenario.impactCost,
+                          "currency",
+                          state.currency
+                        )}
+                      </code>{" "}
+                      (
+                      {matchQualitativeLevel(
+                        state.scenario.impactCost,
+                        IMPACT_COST_TIERS
+                      ).toUpperCase()}
+                      )
+                    </li>
+                    <li>
+                      <strong>Sampling:</strong> Each Low/Likely/High range is
                       sampled from a Modified PERT distribution (
                       <code>λ = 4</code>).
                     </li>
@@ -712,6 +820,47 @@ export function App() {
                       <code>(Risk Reduction − Annualized TCO) / Annualized TCO</code>.
                     </li>
                   </ul>
+
+                  <div className="math-table-wrap">
+                    <table className="math-table">
+                      <thead>
+                        <tr>
+                          <th>Qualitative Tier</th>
+                          <th>Threat Attempts / yr (TEF)</th>
+                          <th>Control Failure Rate (Vuln)</th>
+                          <th>Loss per Incident ({state.currency})</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {THREAT_FREQUENCY_TIERS.map((tf, idx) => {
+                          const vuln = VULNERABILITY_TIERS[idx];
+                          const imp = IMPACT_COST_TIERS[idx];
+                          return (
+                            <tr key={tf.level}>
+                              <td>
+                                <strong>{tf.label}</strong>
+                              </td>
+                              <td>
+                                <code>{formatRange(tf.range, "attempts")}</code>
+                              </td>
+                              <td>
+                                <code>{formatRange(vuln.range, "pct")}</code>
+                              </td>
+                              <td>
+                                <code>
+                                  {formatRange(
+                                    imp.range,
+                                    "currency",
+                                    state.currency
+                                  )}
+                                </code>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )}
 
