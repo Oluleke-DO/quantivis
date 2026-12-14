@@ -35,6 +35,7 @@ import {
   formatRange,
   IMPACT_COST_TIERS,
   matchQualitativeLevel,
+  RISK_REDUCTION_TIERS,
   THREAT_FREQUENCY_TIERS,
   VULNERABILITY_TIERS,
   type QualitativeOption,
@@ -64,79 +65,9 @@ function getInitialState(): PersistedState {
   };
 }
 
-interface ThreePointRowProps {
-  label: string;
-  hint?: string;
-  value: ThreePointEstimate;
-  step?: number;
-  min?: number;
-  max?: number;
-  onChange: (next: ThreePointEstimate) => void;
-}
-
-function ThreePointRow({
-  label,
-  hint,
-  value,
-  step = 1,
-  min = 0,
-  max,
-  onChange,
-}: ThreePointRowProps) {
-  return (
-    <div className="field-group">
-      <div className="field-header">
-        <span className="field-label">{label}</span>
-        {hint && <span className="field-hint">{hint}</span>}
-      </div>
-      <div className="triple-grid">
-        <label className="mini-field">
-          <span>Low</span>
-          <input
-            type="number"
-            min={min}
-            max={max}
-            step={step}
-            value={value.low}
-            onChange={(e) =>
-              onChange({ ...value, low: Number(e.target.value) || 0 })
-            }
-          />
-        </label>
-        <label className="mini-field">
-          <span>Likely</span>
-          <input
-            type="number"
-            min={min}
-            max={max}
-            step={step}
-            value={value.likely}
-            onChange={(e) =>
-              onChange({ ...value, likely: Number(e.target.value) || 0 })
-            }
-          />
-        </label>
-        <label className="mini-field">
-          <span>High</span>
-          <input
-            type="number"
-            min={min}
-            max={max}
-            step={step}
-            value={value.high}
-            onChange={(e) =>
-              onChange({ ...value, high: Number(e.target.value) || 0 })
-            }
-          />
-        </label>
-      </div>
-    </div>
-  );
-}
-
 interface QualitativeSelectorProps {
   label: string;
-  question: string;
+  question?: string;
   tiers: QualitativeOption[];
   value: ThreePointEstimate;
   onSelectTier: (next: ThreePointEstimate) => void;
@@ -160,8 +91,12 @@ function QualitativeSelector({
           <span className="qual-custom-tag">Preset / Custom</span>
         )}
       </div>
-      <span className="field-hint">{question}</span>
-      <div className="qual-grid" role="group" aria-label={label}>
+      {question && <span className="field-hint">{question}</span>}
+      <div
+        className={tiers.length === 3 ? "qual-grid qual-grid-3" : "qual-grid"}
+        role="group"
+        aria-label={label}
+      >
         {tiers.map((tier) => {
           const isActive = activeLevel === tier.level;
           return (
@@ -652,12 +587,11 @@ export function App() {
                       </label>
                     </div>
 
-                    <ThreePointRow
-                      label="Risk reduction (%)"
-                      step={5}
-                      max={100}
+                    <QualitativeSelector
+                      label="Risk reduction"
+                      tiers={RISK_REDUCTION_TIERS}
                       value={c.riskReductionPct}
-                      onChange={(next) =>
+                      onSelectTier={(next) =>
                         handleUpdateControl(c.id, { riskReductionPct: next })
                       }
                     />
@@ -829,12 +763,14 @@ export function App() {
                           <th>Threat Attempts / yr (TEF)</th>
                           <th>Control Failure Rate (Vuln)</th>
                           <th>Loss per Incident ({state.currency})</th>
+                          <th>Control Risk Reduction</th>
                         </tr>
                       </thead>
                       <tbody>
                         {THREAT_FREQUENCY_TIERS.map((tf, idx) => {
                           const vuln = VULNERABILITY_TIERS[idx];
                           const imp = IMPACT_COST_TIERS[idx];
+                          const rr = RISK_REDUCTION_TIERS[idx];
                           return (
                             <tr key={tf.level}>
                               <td>
@@ -854,6 +790,13 @@ export function App() {
                                     state.currency
                                   )}
                                 </code>
+                              </td>
+                              <td>
+                                {rr ? (
+                                  <code>{formatRange(rr.range, "pct")}</code>
+                                ) : (
+                                  "—"
+                                )}
                               </td>
                             </tr>
                           );

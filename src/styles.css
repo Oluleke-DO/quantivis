@@ -784,6 +784,10 @@ th {
   margin-top: 0.15rem;
 }
 
+.qual-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .qual-btn {
   padding: 0.44rem 0.35rem;
   border-radius: 7px;

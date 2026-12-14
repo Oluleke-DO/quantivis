@@ -116,8 +116,9 @@ export function GuidePage({ currency, onStartCalculator }: GuidePageProps) {
                 lasts (usually 3 years).
               </li>
               <li>
-                <strong>Risk reduction (%):</strong> Roughly how much of the
-                threat this tool blocks (e.g., 40%–60%).
+                <strong>Risk reduction:</strong> Pick{" "}
+                <strong>Low, Medium, or High</strong> based on how much of the
+                threat this tool blocks.
               </li>
             </ul>
           </div>

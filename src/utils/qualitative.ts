@@ -91,6 +91,27 @@ export const IMPACT_COST_TIERS: QualitativeOption[] = [
   },
 ];
 
+export const RISK_REDUCTION_TIERS: QualitativeOption[] = [
+  {
+    level: "low",
+    label: "Low",
+    plainSummary: "Modest risk reduction",
+    range: { low: 15, likely: 25, high: 40 },
+  },
+  {
+    level: "medium",
+    label: "Medium",
+    plainSummary: "Solid risk reduction",
+    range: { low: 25, likely: 40, high: 55 },
+  },
+  {
+    level: "high",
+    label: "High",
+    plainSummary: "Major risk reduction",
+    range: { low: 40, likely: 55, high: 70 },
+  },
+];
+
 export function matchQualitativeLevel(
   value: ThreePointEstimate,
   tiers: QualitativeOption[]
