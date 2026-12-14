@@ -7,6 +7,7 @@ import {
   Copy,
   Download,
   Lock,
+  MessageSquarePlus,
   Plus,
   Printer,
   ShieldCheck,
@@ -30,6 +31,7 @@ import {
   LossExceedanceChart,
   SpendVsReductionChart,
 } from "./components/Charts";
+import { FeedbackModal } from "./components/FeedbackModal";
 import { GuidePage } from "./components/GuidePage";
 import {
   decodeStateFromHash,
@@ -149,6 +151,7 @@ export function App() {
   const [durationMs, setDurationMs] = useState<number>(0);
   const [showMath, setShowMath] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
+  const [feedbackOpen, setFeedbackOpen] = useState<boolean>(false);
 
   const workerRef = useRef<Worker | null>(null);
   const reqIdRef = useRef<number>(0);
@@ -434,6 +437,14 @@ export function App() {
               </button>
             </>
           )}
+
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => setFeedbackOpen(true)}
+          >
+            <MessageSquarePlus size={15} /> Feedback
+          </button>
         </div>
       </header>
 
@@ -1175,6 +1186,12 @@ export function App() {
           </section>
         </main>
       )}
+
+      <FeedbackModal
+        isOpen={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+        contextSummary={`Profile: ${state.profileId ?? "banking-onprem-usd"} | Currency: ${state.currency} | Budget Cap: ${formatCurrency(state.budgetCap, state.currency)} | Active Risk Areas: ${activeScenarios.map((s) => s.name).join(", ")} | Controls: ${state.controls.length}`}
+      />
     </div>
   );
 }
