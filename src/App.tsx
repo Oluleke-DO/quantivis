@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  BookOpen,
   Calculator,
   Copy,
   Download,
@@ -22,6 +23,7 @@ import {
   LossExceedanceChart,
   SpendVsReductionChart,
 } from "./components/Charts";
+import { GuidePage } from "./components/GuidePage";
 import {
   decodeStateFromHash,
   encodeStateToHash,
@@ -124,7 +126,13 @@ function ThreePointRow({
   );
 }
 
+type AppPage = "guide" | "calculator";
+
 export function App() {
+  const [page, setPage] = useState<AppPage>(() => {
+    const fromHash = decodeStateFromHash<PersistedState>(window.location.hash);
+    return fromHash && fromHash.scenario ? "calculator" : "guide";
+  });
   const [state, setState] = useState<PersistedState>(getInitialState);
   const [result, setResult] = useState<PortfolioResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -190,6 +198,14 @@ export function App() {
       scenario: structuredClone(preset.scenario),
       controls: structuredClone(preset.controls),
     }));
+  };
+
+  const handleStartCalculator = (presetId?: string) => {
+    if (presetId) {
+      handlePresetChange(presetId);
+    }
+    setPage("calculator");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleAddControl = () => {
@@ -287,41 +303,70 @@ export function App() {
             <option value="GBP">GBP (£)</option>
           </select>
 
-          <button
-            type="button"
-            className={`btn ${showMath ? "btn-primary" : "btn-ghost"}`}
-            onClick={() => setShowMath((v) => !v)}
-          >
-            <Calculator size={15} /> Show FAIR Math
-          </button>
+          {page === "calculator" && (
+            <>
+              <button
+                type="button"
+                className={`btn ${showMath ? "btn-primary" : "btn-ghost"}`}
+                onClick={() => setShowMath((v) => !v)}
+              >
+                <Calculator size={15} /> Show FAIR Math
+              </button>
 
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={handleCopyShareLink}
-          >
-            <Copy size={15} /> {copied ? "Link Copied" : "Share Link"}
-          </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={handleCopyShareLink}
+              >
+                <Copy size={15} /> {copied ? "Link Copied" : "Share Link"}
+              </button>
 
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={handleExportJson}
-          >
-            <Download size={15} /> Export JSON
-          </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={handleExportJson}
+              >
+                <Download size={15} /> Export JSON
+              </button>
 
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => window.print()}
-          >
-            <Printer size={15} /> Print Board Brief
-          </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => window.print()}
+              >
+                <Printer size={15} /> Print Board Brief
+              </button>
+            </>
+          )}
         </div>
       </header>
 
-      <main className="main-grid">
+      <nav className="page-tabs no-print" aria-label="Application pages">
+        <button
+          type="button"
+          className={`page-tab ${page === "guide" ? "page-tab-active" : ""}`}
+          onClick={() => setPage("guide")}
+        >
+          <BookOpen size={16} />
+          <span>1. Easy Guide (Start Here)</span>
+        </button>
+        <button
+          type="button"
+          className={`page-tab ${page === "calculator" ? "page-tab-active" : ""}`}
+          onClick={() => setPage("calculator")}
+        >
+          <Calculator size={16} />
+          <span>2. Risk &amp; Budget Calculator</span>
+        </button>
+      </nav>
+
+      {page === "guide" ? (
+        <GuidePage
+          currency={state.currency}
+          onStartCalculator={handleStartCalculator}
+        />
+      ) : (
+        <main className="main-grid">
         {/* LEFT COLUMN: PLAIN-ENGLISH INPUTS */}
         <section className="panel inputs-panel">
           <div className="panel-section">
@@ -789,6 +834,7 @@ export function App() {
           )}
         </section>
       </main>
+      )}
     </div>
   );
 }
