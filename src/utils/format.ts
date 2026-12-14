@@ -1,9 +1,10 @@
-export type CurrencyCode = "USD" | "EUR" | "GBP";
+export type CurrencyCode = "USD" | "EUR" | "GBP" | "NGN";
 
 const CURRENCY_SYMBOLS: Record<CurrencyCode, string> = {
   USD: "$",
   EUR: "€",
   GBP: "£",
+  NGN: "₦",
 };
 
 export function formatCurrency(
@@ -16,6 +17,9 @@ export function formatCurrency(
   const sign = value < 0 ? "-" : "";
 
   if (compact) {
+    if (abs >= 1_000_000_000) {
+      return `${sign}${sym}${(abs / 1_000_000_000).toFixed(2)}B`;
+    }
     if (abs >= 1_000_000) {
       return `${sign}${sym}${(abs / 1_000_000).toFixed(2)}M`;
     }

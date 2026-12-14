@@ -91,6 +91,37 @@ export const IMPACT_COST_TIERS: QualitativeOption[] = [
   },
 ];
 
+export const IMPACT_COST_TIERS_NGN: QualitativeOption[] = [
+  {
+    level: "low",
+    label: "Low",
+    plainSummary: "Minor disruption & cleanup",
+    range: { low: 50_000_000, likely: 150_000_000, high: 400_000_000 },
+  },
+  {
+    level: "medium",
+    label: "Medium",
+    plainSummary: "Noticeable operational & recovery hit",
+    range: { low: 200_000_000, likely: 600_000_000, high: 1_800_000_000 },
+  },
+  {
+    level: "high",
+    label: "High",
+    plainSummary: "Severe outage, IR, & regulatory/fraud loss",
+    range: { low: 500_000_000, likely: 1_500_000_000, high: 4_500_000_000 },
+  },
+  {
+    level: "critical",
+    label: "Critical",
+    plainSummary: "Catastrophic / systemic banking event",
+    range: { low: 1_500_000_000, likely: 5_000_000_000, high: 15_000_000_000 },
+  },
+];
+
+export function getImpactCostTiers(currency: CurrencyCode): QualitativeOption[] {
+  return currency === "NGN" ? IMPACT_COST_TIERS_NGN : IMPACT_COST_TIERS;
+}
+
 export const RISK_REDUCTION_TIERS: QualitativeOption[] = [
   {
     level: "low",

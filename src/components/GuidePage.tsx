@@ -198,6 +198,25 @@ export function GuidePage({ currency, onStartCalculator }: GuidePageProps) {
         </div>
 
         <div className="preset-cards-grid">
+          <button
+            type="button"
+            className="panel preset-launch-card"
+            onClick={() => onStartCalculator("banking-onprem-ngn")}
+          >
+            <div className="preset-launch-top">
+              <strong>On-Premises Banking &amp; Financial Services (NGN)</strong>
+              <ArrowRight size={15} className="preset-arrow" />
+            </div>
+            <p>
+              Calibrated for on-prem core banking, payment switches, PAM, DAM,
+              NDR, DLP, and Managed SOC in Nigerian Naira (₦).
+            </p>
+            <div className="preset-launch-meta">
+              <span>Budget Cap: ₦3.50B/yr</span>
+              <span>8 shared controls</span>
+            </div>
+          </button>
+
           {KNOWLEDGE_PRESETS.map((preset) => (
             <button
               key={preset.id}

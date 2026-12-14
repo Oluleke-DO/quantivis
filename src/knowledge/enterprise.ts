@@ -3,11 +3,29 @@ import type {
   EnterpriseControl,
   EnterpriseScenario,
 } from "../quantivis_core";
-import { RISK_REDUCTION_TIERS } from "../utils/qualitative";
+import type { CurrencyCode } from "../utils/format";
+import {
+  IMPACT_COST_TIERS_NGN,
+  RISK_REDUCTION_TIERS,
+  THREAT_FREQUENCY_TIERS,
+  VULNERABILITY_TIERS,
+} from "../utils/qualitative";
 
 const LOW = { ...RISK_REDUCTION_TIERS[0].range };
 const MED = { ...RISK_REDUCTION_TIERS[1].range };
 const HIGH = { ...RISK_REDUCTION_TIERS[2].range };
+
+export type EnterpriseProfileId = "global-usd" | "banking-onprem-ngn";
+
+export interface EnterpriseProfile {
+  id: EnterpriseProfileId;
+  name: string;
+  description: string;
+  currency: CurrencyCode;
+  budgetCap: number;
+  scenarios: EnterpriseScenario[];
+  controls: EnterpriseControl[];
+}
 
 export const DEFAULT_ENTERPRISE_BUDGET = 350_000;
 
@@ -126,4 +144,194 @@ export function getDefaultEnterpriseControls(): EnterpriseControl[] {
       enabled: true,
     },
   ];
+}
+
+export function getOnPremBankingNgnProfile(): EnterpriseProfile {
+  const scenarios: EnterpriseScenario[] = [
+    {
+      id: "onprem-ransomware",
+      name: "Core Banking & On-Prem Ransomware",
+      threatFrequencyPerYear: { ...THREAT_FREQUENCY_TIERS[1].range },
+      controlFailureRatePct: { ...VULNERABILITY_TIERS[1].range },
+      impactCost: { ...IMPACT_COST_TIERS_NGN[2].range },
+      enabled: true,
+    },
+    {
+      id: "pam-db-compromise",
+      name: "Privileged Access & Core DB Compromise",
+      threatFrequencyPerYear: { ...THREAT_FREQUENCY_TIERS[1].range },
+      controlFailureRatePct: { ...VULNERABILITY_TIERS[1].range },
+      impactCost: { ...IMPACT_COST_TIERS_NGN[2].range },
+      enabled: true,
+    },
+    {
+      id: "payment-api-fraud",
+      name: "Payment Switch / API & BEC Fraud",
+      threatFrequencyPerYear: { ...THREAT_FREQUENCY_TIERS[2].range },
+      controlFailureRatePct: { ...VULNERABILITY_TIERS[1].range },
+      impactCost: { ...IMPACT_COST_TIERS_NGN[1].range },
+      enabled: true,
+    },
+    {
+      id: "dlp-regulatory",
+      name: "Data Exfiltration & Regulatory Fines (NDPA/PCI)",
+      threatFrequencyPerYear: { ...THREAT_FREQUENCY_TIERS[1].range },
+      controlFailureRatePct: { ...VULNERABILITY_TIERS[1].range },
+      impactCost: { ...IMPACT_COST_TIERS_NGN[1].range },
+      enabled: false,
+    },
+    {
+      id: "hybrid-fintech-thirdparty",
+      name: "Hybrid Cloud & Fintech Integration Breach",
+      threatFrequencyPerYear: { ...THREAT_FREQUENCY_TIERS[0].range },
+      controlFailureRatePct: { ...VULNERABILITY_TIERS[1].range },
+      impactCost: { ...IMPACT_COST_TIERS_NGN[1].range },
+      enabled: false,
+    },
+  ];
+
+  const controls: EnterpriseControl[] = [
+    {
+      id: "bank-pam",
+      name: "Privileged Access Management (PAM)",
+      category: "SOC",
+      capex: 0,
+      annualOpex: 90_000_000,
+      horizonYears: 1,
+      effectivenessByScenario: {
+        "pam-db-compromise": { ...HIGH },
+        "onprem-ransomware": { ...MED },
+        "hybrid-fintech-thirdparty": { ...LOW },
+      },
+      enabled: true,
+    },
+    {
+      id: "bank-dam",
+      name: "Database Activity Monitoring (DAM)",
+      category: "TIS",
+      capex: 0,
+      annualOpex: 200_000_000,
+      horizonYears: 1,
+      effectivenessByScenario: {
+        "pam-db-compromise": { ...HIGH },
+        "dlp-regulatory": { ...MED },
+        "payment-api-fraud": { ...LOW },
+      },
+      enabled: true,
+    },
+    {
+      id: "bank-ndr",
+      name: "Network Detection & Response (NDR)",
+      category: "TIS",
+      capex: 0,
+      annualOpex: 170_000_000,
+      horizonYears: 1,
+      effectivenessByScenario: {
+        "onprem-ransomware": { ...HIGH },
+        "pam-db-compromise": { ...MED },
+        "payment-api-fraud": { ...MED },
+      },
+      enabled: true,
+    },
+    {
+      id: "bank-email-sec",
+      name: "Email Security & Phishing Defense",
+      category: "SOC",
+      capex: 0,
+      annualOpex: 176_000_000,
+      horizonYears: 1,
+      effectivenessByScenario: {
+        "payment-api-fraud": { ...HIGH },
+        "onprem-ransomware": { ...MED },
+      },
+      enabled: true,
+    },
+    {
+      id: "bank-dlp",
+      name: "Data Classification & DLP",
+      category: "SOC",
+      capex: 0,
+      annualOpex: 220_000_000,
+      horizonYears: 1,
+      effectivenessByScenario: {
+        "dlp-regulatory": { ...HIGH },
+        "pam-db-compromise": { ...MED },
+        "hybrid-fintech-thirdparty": { ...LOW },
+      },
+      enabled: true,
+    },
+    {
+      id: "bank-appsec",
+      name: "AppSec (SAST/DAST) & Red Team Testing",
+      category: "AppSec",
+      capex: 0,
+      annualOpex: 350_000_000,
+      horizonYears: 1,
+      effectivenessByScenario: {
+        "payment-api-fraud": { ...HIGH },
+        "hybrid-fintech-thirdparty": { ...MED },
+        "pam-db-compromise": { ...LOW },
+      },
+      enabled: true,
+    },
+    {
+      id: "bank-microseg",
+      name: "East-West Micro-Segmentation",
+      category: "SOC",
+      capex: 0,
+      annualOpex: 870_000_000,
+      horizonYears: 1,
+      effectivenessByScenario: {
+        "onprem-ransomware": { ...HIGH },
+        "pam-db-compromise": { ...MED },
+        "payment-api-fraud": { ...LOW },
+      },
+      enabled: true,
+    },
+    {
+      id: "bank-managed-soc",
+      name: "Managed SOC, SIEM & Anti-Ransomware",
+      category: "SOC",
+      capex: 0,
+      annualOpex: 2_700_000_000,
+      horizonYears: 1,
+      effectivenessByScenario: {
+        "onprem-ransomware": { ...HIGH },
+        "pam-db-compromise": { ...MED },
+        "payment-api-fraud": { ...MED },
+        "dlp-regulatory": { ...MED },
+        "hybrid-fintech-thirdparty": { ...LOW },
+      },
+      enabled: true,
+    },
+  ];
+
+  return {
+    id: "banking-onprem-ngn",
+    name: "On-Premises Banking & Financial Services (NGN)",
+    description:
+      "Calibrated for on-prem core banking, payment switches, PAM, DAM, NDR, and Managed SOC in Nigerian Naira.",
+    currency: "NGN",
+    budgetCap: 3_500_000_000,
+    scenarios,
+    controls,
+  };
+}
+
+export function getEnterpriseProfile(
+  profileId: EnterpriseProfileId
+): EnterpriseProfile {
+  if (profileId === "banking-onprem-ngn") {
+    return getOnPremBankingNgnProfile();
+  }
+  return {
+    id: "global-usd",
+    name: "Global Hybrid Enterprise (USD)",
+    description:
+      "Starter profile for cloud + hybrid enterprises covering Ransomware, BEC, and Cloud Data Breach.",
+    currency: "USD",
+    budgetCap: DEFAULT_ENTERPRISE_BUDGET,
+    scenarios: getDefaultEnterpriseScenarios(),
+    controls: getDefaultEnterpriseControls(),
+  };
 }

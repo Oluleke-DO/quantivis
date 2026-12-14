@@ -16,6 +16,8 @@ import {
   DEFAULT_ENTERPRISE_BUDGET,
   getDefaultEnterpriseControls,
   getDefaultEnterpriseScenarios,
+  getEnterpriseProfile,
+  type EnterpriseProfileId,
 } from "./knowledge/enterprise";
 import {
   DEFAULT_CONFIG,
@@ -38,7 +40,7 @@ import {
 } from "./utils/format";
 import {
   formatRange,
-  IMPACT_COST_TIERS,
+  getImpactCostTiers,
   matchQualitativeLevel,
   RISK_REDUCTION_TIERS,
   THREAT_FREQUENCY_TIERS,
@@ -48,6 +50,7 @@ import {
 import type { WorkerRequest, WorkerResponse } from "./worker/simWorker";
 
 interface PersistedState {
+  profileId?: EnterpriseProfileId;
   currency: CurrencyCode;
   budgetCap: number;
   scenarios: EnterpriseScenario[];
@@ -198,13 +201,36 @@ export function App() {
     [state.scenarios]
   );
 
-  const handleStartCalculator = (focusPresetId?: string) => {
-    if (focusPresetId) {
+  const impactTiers = useMemo(
+    () => getImpactCostTiers(state.currency),
+    [state.currency]
+  );
+
+  const handleProfileChange = (profileId: EnterpriseProfileId) => {
+    const profile = getEnterpriseProfile(profileId);
+    setState({
+      profileId: profile.id,
+      currency: profile.currency,
+      budgetCap: profile.budgetCap,
+      scenarios: profile.scenarios,
+      controls: profile.controls,
+    });
+    setExpandedScenarioId(profile.scenarios[0]?.id ?? null);
+  };
+
+  const handleStartCalculator = (focusId?: string) => {
+    if (focusId === "banking-onprem-ngn" || focusId === "global-usd") {
+      handleProfileChange(focusId);
+    } else if (focusId) {
       setState((prev) => ({
         ...prev,
-        scenarios: getDefaultEnterpriseScenarios(focusPresetId),
+        profileId: "global-usd",
+        currency: "USD",
+        budgetCap: DEFAULT_ENTERPRISE_BUDGET,
+        scenarios: getDefaultEnterpriseScenarios(focusId),
+        controls: getDefaultEnterpriseControls(),
       }));
-      setExpandedScenarioId(focusPresetId);
+      setExpandedScenarioId(focusId);
     }
     setPage("calculator");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -217,7 +243,7 @@ export function App() {
       name: "New Risk Area",
       threatFrequencyPerYear: { ...THREAT_FREQUENCY_TIERS[1].range },
       controlFailureRatePct: { ...VULNERABILITY_TIERS[1].range },
-      impactCost: { ...IMPACT_COST_TIERS[1].range },
+      impactCost: { ...impactTiers[1].range },
       enabled: true,
     };
     setState((prev) => ({
@@ -372,6 +398,7 @@ export function App() {
             <option value="USD">USD ($)</option>
             <option value="EUR">EUR (€)</option>
             <option value="GBP">GBP (£)</option>
+            <option value="NGN">NGN (₦)</option>
           </select>
 
           {page === "calculator" && (
@@ -443,6 +470,24 @@ export function App() {
           {/* LEFT COLUMN: ENTERPRISE RISK AREAS & SHARED CONTROLS */}
           <section className="panel inputs-panel">
             <div className="panel-section">
+              <label className="field-group">
+                <span className="field-label">Starter Industry Profile</span>
+                <select
+                  className="select-input full-width"
+                  value={state.profileId ?? "global-usd"}
+                  onChange={(e) =>
+                    handleProfileChange(e.target.value as EnterpriseProfileId)
+                  }
+                >
+                  <option value="global-usd">
+                    Global Hybrid Enterprise (USD)
+                  </option>
+                  <option value="banking-onprem-ngn">
+                    On-Premises Banking &amp; Financial Services (NGN)
+                  </option>
+                </select>
+              </label>
+
               <div className="section-head">
                 <h2>1. Risk Areas ({activeScenarios.length} active)</h2>
                 <button
@@ -467,7 +512,7 @@ export function App() {
                   );
                   const impLvl = matchQualitativeLevel(
                     s.impactCost,
-                    IMPACT_COST_TIERS
+                    impactTiers
                   );
 
                   return (
@@ -559,7 +604,7 @@ export function App() {
                           />
                           <QualitativeSelector
                             label="How big is the financial hit if it happens?"
-                            tiers={IMPACT_COST_TIERS}
+                            tiers={impactTiers}
                             value={s.impactCost}
                             onSelectTier={(next) =>
                               handleUpdateScenario(s.id, { impactCost: next })
@@ -908,7 +953,7 @@ export function App() {
                         <tbody>
                           {THREAT_FREQUENCY_TIERS.map((tf, idx) => {
                             const vuln = VULNERABILITY_TIERS[idx];
-                            const imp = IMPACT_COST_TIERS[idx];
+                            const imp = impactTiers[idx];
                             const rr = RISK_REDUCTION_TIERS[idx];
                             return (
                               <tr key={tf.level}>
