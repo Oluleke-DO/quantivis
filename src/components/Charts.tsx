@@ -12,7 +12,11 @@ import {
   PointElement,
   Tooltip,
 } from "chart.js";
-import type { ControlAnalysis, DistributionStats } from "../quantivis_core";
+import type {
+  ControlAnalysis,
+  DistributionStats,
+  EnterpriseControlAnalysis,
+} from "../quantivis_core";
 import { formatCurrency, type CurrencyCode } from "../utils/format";
 
 Chart.register(
@@ -144,7 +148,7 @@ export function LossExceedanceChart({
 }
 
 interface SpendVsReductionChartProps {
-  analyses: ControlAnalysis[];
+  analyses: Array<ControlAnalysis | EnterpriseControlAnalysis>;
   currency: CurrencyCode;
 }
 

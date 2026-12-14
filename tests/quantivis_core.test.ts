@@ -115,4 +115,53 @@ describe("quantivis_core", () => {
     expect(result.combinedRosiPct).not.toBeNull();
     expect(result.combinedRosiPct!).toBeGreaterThan(0);
   });
+
+  it("evaluates shared controls across multiple risk areas without double-counting cost", async () => {
+    const { evaluateEnterprisePortfolio } = await import(
+      "../src/quantivis_core"
+    );
+    const scenarios = [
+      { ...sampleScenario, id: "ransomware", name: "Ransomware", enabled: true },
+      {
+        id: "bec",
+        name: "BEC & Wire Fraud",
+        threatFrequencyPerYear: { low: 1, likely: 3, high: 6 },
+        controlFailureRatePct: { low: 10, likely: 20, high: 35 },
+        impactCost: { low: 100_000, likely: 300_000, high: 900_000 },
+        enabled: true,
+      },
+    ];
+    const sharedControls = [
+      {
+        id: "fido2",
+        name: "Phishing-Resistant MFA",
+        category: "Identity",
+        capex: 0,
+        annualOpex: 50_000,
+        horizonYears: 1,
+        effectivenessByScenario: {
+          ransomware: { low: 25, likely: 40, high: 55 },
+          bec: { low: 40, likely: 55, high: 70 },
+        },
+        enabled: true,
+      },
+    ];
+
+    const ent = evaluateEnterprisePortfolio(scenarios, sharedControls, 100_000, {
+      iterations: 2000,
+      seed: 42,
+    });
+
+    expect(ent.selectedControls.length).toBe(1);
+    // Cost counted ONCE ($50k/yr), not $100k/yr
+    expect(ent.totalAnnualizedSpend).toBeCloseTo(50_000, 6);
+    expect(ent.scenarioBreakdowns.length).toBe(2);
+    expect(ent.scenarioBreakdowns[0].annualRiskReduction).toBeGreaterThan(0);
+    expect(ent.scenarioBreakdowns[1].annualRiskReduction).toBeGreaterThan(0);
+    // Combined reduction equals sum of individual scenario reductions
+    const summed =
+      ent.controlAnalyses[0].riskReductionByScenario["ransomware"] +
+      ent.controlAnalyses[0].riskReductionByScenario["bec"];
+    expect(ent.controlAnalyses[0].annualRiskReduction).toBeCloseTo(summed, 2);
+  });
 });

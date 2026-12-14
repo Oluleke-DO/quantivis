@@ -1,31 +1,36 @@
 import {
-  evaluatePortfolio,
-  type ControlExpenditure,
-  type PortfolioResult,
-  type ScenarioInput,
+  evaluateEnterprisePortfolio,
+  type EnterpriseControl,
+  type EnterprisePortfolioResult,
+  type EnterpriseScenario,
   type SimulationConfig,
 } from "../quantivis_core";
 
 export interface WorkerRequest {
   requestId: number;
-  scenario: ScenarioInput;
-  controls: ControlExpenditure[];
+  scenarios: EnterpriseScenario[];
+  controls: EnterpriseControl[];
   budgetCap: number;
   config: SimulationConfig;
 }
 
 export interface WorkerResponse {
   requestId: number;
-  result?: PortfolioResult;
+  result?: EnterprisePortfolioResult;
   error?: string;
   durationMs: number;
 }
 
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {
-  const { requestId, scenario, controls, budgetCap, config } = event.data;
+  const { requestId, scenarios, controls, budgetCap, config } = event.data;
   const start = performance.now();
   try {
-    const result = evaluatePortfolio(scenario, controls, budgetCap, config);
+    const result = evaluateEnterprisePortfolio(
+      scenarios,
+      controls,
+      budgetCap,
+      config
+    );
     const response: WorkerResponse = {
       requestId,
       result,

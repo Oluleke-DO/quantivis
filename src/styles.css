@@ -858,4 +858,68 @@ th {
   padding: 0.45rem 0.5rem;
 }
 
+.scenario-expanded {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+}
+
+.eff-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+}
+
+.eff-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.eff-risk-name {
+  font-size: 0.75rem;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+
+.eff-pills {
+  display: flex;
+  gap: 0.22rem;
+  flex-shrink: 0;
+}
+
+.eff-btn {
+  padding: 0.2rem 0.42rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.69rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.eff-btn:hover {
+  color: var(--text);
+  border-color: #475569;
+}
+
+.eff-none-active {
+  background: rgba(148, 163, 184, 0.16);
+  border-color: var(--muted);
+  color: var(--text);
+}
+
+
 

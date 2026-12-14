@@ -70,11 +70,12 @@ export function GuidePage({ currency, onStartCalculator }: GuidePageProps) {
           <div className="panel guide-card">
             <div className="guide-card-title">
               <ShieldAlert size={18} className="icon-red" />
-              <h4>1. Describe the Threat (Left Panel, Top)</h4>
+              <h4>1. Pick Your Risk Areas (Left Panel, Top)</h4>
             </div>
             <p className="guide-muted">
-              Pick a ready-made scenario from the dropdown (like{" "}
-              <em>Ransomware</em> or <em>Wire Fraud</em>), then choose{" "}
+              Check the risks you care about (like <em>Ransomware</em>,{" "}
+              <em>Wire Fraud</em>, and <em>Cloud Breach</em>) or add your own.
+              Click the arrow on any risk to set{" "}
               <strong>Low / Medium / High / Critical</strong> for:
             </p>
             <ul className="guide-list">
@@ -84,7 +85,7 @@ export function GuidePage({ currency, onStartCalculator }: GuidePageProps) {
               </li>
               <li>
                 <strong>How easy is it to get past current defenses?</strong>{" "}
-                Strong defenses (Low failure) up to Exposed (Critical).
+                Strong defenses (Low) up to Exposed (Critical).
               </li>
               <li>
                 <strong>How big is the financial hit if it happens?</strong>{" "}
@@ -96,25 +97,25 @@ export function GuidePage({ currency, onStartCalculator }: GuidePageProps) {
           <div className="panel guide-card">
             <div className="guide-card-title">
               <Sliders size={18} className="icon-accent" />
-              <h4>2. Set Your Budget &amp; Tools (Left Panel, Bottom)</h4>
+              <h4>2. Set Budget &amp; Shared Controls (Left Panel, Bottom)</h4>
             </div>
             <p className="guide-muted">
-              Enter the maximum you can spend per year, then list the security
-              tools or projects you are considering:
+              Enter your enterprise budget once, then list your security tools
+              once—even if a tool protects against multiple risks:
             </p>
             <ul className="guide-list">
               <li>
-                <strong>Annualized Budget Cap:</strong> Your total yearly
-                allowance for this risk.
+                <strong>Enterprise Budget Cap:</strong> Your total yearly
+                allowance across all selected risk areas.
               </li>
               <li>
-                <strong>Annual Cost (OpEx/yr):</strong> How much the tool
-                costs per year (subscription, licensing, or managed service).
+                <strong>Annual Cost (OpEx/yr):</strong> What the tool costs per
+                year (counted <strong>once</strong>, never double-charged).
               </li>
               <li>
-                <strong>Risk reduction:</strong> Pick{" "}
-                <strong>Low, Medium, or High</strong> based on how much of the
-                threat this tool blocks.
+                <strong>Effectiveness per Risk Area:</strong> Set{" "}
+                <strong>None / Low / Medium / High</strong> for each risk area
+                (e.g., MFA is High for Wire Fraud, Medium for Ransomware).
               </li>
             </ul>
           </div>
