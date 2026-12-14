@@ -66,11 +66,13 @@ function getInitialState(): PersistedState {
   ) {
     return fromHash;
   }
+  const defaultProfile = getEnterpriseProfile("banking-onprem-usd");
   return {
-    currency: "USD",
-    budgetCap: DEFAULT_ENTERPRISE_BUDGET,
-    scenarios: getDefaultEnterpriseScenarios(),
-    controls: getDefaultEnterpriseControls(),
+    profileId: defaultProfile.id,
+    currency: defaultProfile.currency,
+    budgetCap: defaultProfile.budgetCap,
+    scenarios: defaultProfile.scenarios,
+    controls: defaultProfile.controls,
   };
 }
 
@@ -140,7 +142,7 @@ export function App() {
   });
   const [state, setState] = useState<PersistedState>(getInitialState);
   const [expandedScenarioId, setExpandedScenarioId] = useState<string | null>(
-    "ransomware-core"
+    "onprem-ransomware"
   );
   const [result, setResult] = useState<EnterprisePortfolioResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -470,7 +472,7 @@ export function App() {
                 <span className="field-label">Starter Industry Profile</span>
                 <select
                   className="select-input full-width"
-                  value={state.profileId ?? "global-usd"}
+                  value={state.profileId ?? "banking-onprem-usd"}
                   onChange={(e) =>
                     handleProfileChange(e.target.value as EnterpriseProfileId)
                   }
