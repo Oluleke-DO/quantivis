@@ -279,3 +279,50 @@ presets:
           likely: 60
           high: 75
         enabled: true
+
+  - id: ai-framework-attacks
+    name: AI / LLM Framework & Agent Attacks
+    description: Prompt injection, model poisoning, unsafe tool execution, or sensitive data leakage via AI/LLM apps.
+    defaultBudgetCap: 180000
+    scenario:
+      id: ai-framework-attacks
+      name: AI / LLM Framework & Agent Attacks
+      description: Exploitation of internal AI assistants, RAG pipelines, or agentic frameworks leading to data exfiltration or unauthorized actions.
+      threatFrequencyPerYear:
+        low: 1.5
+        likely: 4.0
+        high: 10.0
+      controlFailureRatePct:
+        low: 12
+        likely: 25
+        high: 45
+      impactCost:
+        low: 200000
+        likely: 600000
+        high: 1800000
+    controls:
+      - id: ai-guardrails
+        name: AI Gateway & Prompt Guardrails
+        category: AI Security
+        description: Input/output filtering, PII redaction, and tool-call authorization for LLM frameworks.
+        capex: 0
+        annualOpex: 95000
+        horizonYears: 1
+        riskReductionPct:
+          low: 40
+          likely: 55
+          high: 70
+        enabled: true
+      - id: ai-redteam
+        name: AI Red Teaming & Model Governance
+        category: AppSec
+        description: Continuous adversarial prompt testing and dependency scanning for AI/ML pipelines.
+        capex: 0
+        annualOpex: 65000
+        horizonYears: 1
+        riskReductionPct:
+          low: 25
+          likely: 40
+          high: 55
+        enabled: true
+

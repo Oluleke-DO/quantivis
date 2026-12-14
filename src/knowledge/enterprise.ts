@@ -192,6 +192,14 @@ export function getOnPremBankingUsdProfile(): EnterpriseProfile {
       impactCost: { ...IMPACT_COST_TIERS[1].range },
       enabled: false,
     },
+    {
+      id: "ai-framework-attacks",
+      name: "AI / LLM Framework & Agent Attacks",
+      threatFrequencyPerYear: { ...THREAT_FREQUENCY_TIERS[2].range },
+      controlFailureRatePct: { ...VULNERABILITY_TIERS[1].range },
+      impactCost: { ...IMPACT_COST_TIERS[1].range },
+      enabled: false,
+    },
   ];
 
   const controls: EnterpriseControl[] = [
@@ -206,6 +214,7 @@ export function getOnPremBankingUsdProfile(): EnterpriseProfile {
         "pam-db-compromise": { ...HIGH },
         "onprem-ransomware": { ...MED },
         "hybrid-fintech-thirdparty": { ...LOW },
+        "ai-framework-attacks": { ...LOW },
       },
       enabled: true,
     },
@@ -261,6 +270,7 @@ export function getOnPremBankingUsdProfile(): EnterpriseProfile {
         "dlp-regulatory": { ...HIGH },
         "pam-db-compromise": { ...MED },
         "hybrid-fintech-thirdparty": { ...LOW },
+        "ai-framework-attacks": { ...HIGH },
       },
       enabled: true,
     },
@@ -275,6 +285,7 @@ export function getOnPremBankingUsdProfile(): EnterpriseProfile {
         "payment-api-fraud": { ...HIGH },
         "hybrid-fintech-thirdparty": { ...MED },
         "pam-db-compromise": { ...LOW },
+        "ai-framework-attacks": { ...HIGH },
       },
       enabled: true,
     },
@@ -305,6 +316,7 @@ export function getOnPremBankingUsdProfile(): EnterpriseProfile {
         "payment-api-fraud": { ...MED },
         "dlp-regulatory": { ...MED },
         "hybrid-fintech-thirdparty": { ...LOW },
+        "ai-framework-attacks": { ...MED },
       },
       enabled: true,
     },

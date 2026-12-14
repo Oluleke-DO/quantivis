@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { KNOWLEDGE_PRESETS } from "../knowledge";
 import { formatCurrency, type CurrencyCode } from "../utils/format";
+import { getImpactCostTiers } from "../utils/qualitative";
 
 interface GuidePageProps {
   currency: CurrencyCode;
@@ -187,10 +188,98 @@ export function GuidePage({ currency, onStartCalculator }: GuidePageProps) {
         </div>
       </section>
 
-      {/* SECTION 3: QUICK-START PRESETS */}
+      {/* SECTION 3: HOW COSTS ARE COMPUTED */}
       <section className="guide-section">
         <div className="guide-section-head">
-          <h3>Part 3: Jump Straight Into a Ready-Made Example</h3>
+          <h3>Part 3: How We Compute Incident Costs (No Statistics Needed)</h3>
+          <p>
+            Every incident&apos;s financial impact is built from 4 real-world
+            business costs: <strong>1) Downtime &amp; lost revenue</strong>,{" "}
+            <strong>2) Forensics &amp; IT recovery</strong>,{" "}
+            <strong>3) Regulatory fines &amp; legal</strong>, and{" "}
+            <strong>4) Direct fraud, ransom, or customer churn</strong>.
+          </p>
+        </div>
+
+        <div className="panel guide-card">
+          <p>
+            <strong>Example — What does a Ransomware attack cost?</strong>{" "}
+            Suppose attackers try roughly <code>1.5×/yr</code> (Medium), get past
+            current defenses <code>25%</code> of the time (Medium), and a core
+            outage costs{" "}
+            <strong>
+              {formatCurrency(
+                getImpactCostTiers(currency)[2].range.likely,
+                currency,
+                true
+              )}
+            </strong>{" "}
+            (High). Your average yearly exposure is roughly{" "}
+            <code>
+              1.5 × 25% ×{" "}
+              {formatCurrency(
+                getImpactCostTiers(currency)[2].range.likely,
+                currency,
+                true
+              )}{" "}
+              ≈{" "}
+              {formatCurrency(
+                1.5 * 0.25 * getImpactCostTiers(currency)[2].range.likely,
+                currency,
+                true
+              )}
+              /yr
+            </code>{" "}
+            before adding new controls.
+          </p>
+          <div className="math-table-wrap">
+            <table className="math-table">
+              <thead>
+                <tr>
+                  <th>Impact Tier</th>
+                  <th>Typical Cost ({currency})</th>
+                  <th>Range (Low – High)</th>
+                  <th>What Happens in Real Life</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  "Contained to 1–2 machines, <1 day IT cleanup, no regulatory fine",
+                  "Departmental or payment-channel outage (1–3 days), external IR engaged",
+                  "Core banking / Ransomware event (3–7 days), full rebuild + regulatory reporting",
+                  "Bank-wide systemic outage or major data breach, heavy sanctions & churn",
+                ].map((desc, idx) => {
+                  const tier = getImpactCostTiers(currency)[idx];
+                  return (
+                    <tr key={tier.level}>
+                      <td>
+                        <strong>{tier.label}</strong>
+                      </td>
+                      <td>
+                        <strong>
+                          {formatCurrency(tier.range.likely, currency, true)}
+                        </strong>
+                      </td>
+                      <td>
+                        <code>
+                          {formatCurrency(tier.range.low, currency, true)} –{" "}
+                          {formatCurrency(tier.range.high, currency, true)}
+                        </code>
+                      </td>
+                      <td>{desc}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 4: QUICK-START PRESETS */}
+      <section className="guide-section">
+        <div className="guide-section-head">
+          <h3>Part 4: Jump Straight Into a Ready-Made Example</h3>
           <p>
             Click any scenario below to open the calculator with realistic
             starting numbers already filled in:

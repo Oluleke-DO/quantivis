@@ -38,11 +38,12 @@ import {
   encodeStateToHash,
   formatCurrency,
   formatPct,
+  USD_TO_NGN,
   type CurrencyCode,
 } from "./utils/format";
 import {
   formatRange,
-  IMPACT_COST_TIERS,
+  getImpactCostTiers,
   matchQualitativeLevel,
   RISK_REDUCTION_TIERS,
   THREAT_FREQUENCY_TIERS,
@@ -206,7 +207,42 @@ export function App() {
     [state.scenarios]
   );
 
-  const impactTiers = IMPACT_COST_TIERS;
+  const impactTiers = useMemo(
+    () => getImpactCostTiers(state.currency),
+    [state.currency]
+  );
+
+  const handleCurrencyChange = (nextCurrency: CurrencyCode) => {
+    setState((prev) => {
+      if (prev.currency === nextCurrency) return prev;
+      const wasNgn = prev.currency === "NGN";
+      const isNgn = nextCurrency === "NGN";
+      const factor = !wasNgn && isNgn ? USD_TO_NGN : wasNgn && !isNgn ? 1 / USD_TO_NGN : 1;
+
+      if (factor === 1) {
+        return { ...prev, currency: nextCurrency };
+      }
+
+      return {
+        ...prev,
+        currency: nextCurrency,
+        budgetCap: Math.round(prev.budgetCap * factor),
+        controls: prev.controls.map((c) => ({
+          ...c,
+          capex: Math.round(c.capex * factor),
+          annualOpex: Math.round(c.annualOpex * factor),
+        })),
+        scenarios: prev.scenarios.map((s) => ({
+          ...s,
+          impactCost: {
+            low: Math.round(s.impactCost.low * factor),
+            likely: Math.round(s.impactCost.likely * factor),
+            high: Math.round(s.impactCost.high * factor),
+          },
+        })),
+      };
+    });
+  };
 
   const handleProfileChange = (profileId: EnterpriseProfileId) => {
     const profile = getEnterpriseProfile(profileId);
@@ -391,15 +427,13 @@ export function App() {
             className="select-input"
             value={state.currency}
             onChange={(e) =>
-              setState((prev) => ({
-                ...prev,
-                currency: e.target.value as CurrencyCode,
-              }))
+              handleCurrencyChange(e.target.value as CurrencyCode)
             }
           >
             <option value="USD">USD ($)</option>
             <option value="EUR">EUR (€)</option>
             <option value="GBP">GBP (£)</option>
+            <option value="NGN">NGN (₦)</option>
           </select>
 
           {page === "calculator" && (
@@ -409,7 +443,7 @@ export function App() {
                 className={`btn ${showMath ? "btn-primary" : "btn-ghost"}`}
                 onClick={() => setShowMath((v) => !v)}
               >
-                <Calculator size={15} /> Show FAIR Math
+                <Calculator size={15} /> How Costs &amp; Math Work
               </button>
 
               <button
@@ -909,42 +943,64 @@ export function App() {
 
                 {showMath && (
                   <div className="panel math-panel">
-                    <h3>Enterprise FAIR + Monte Carlo Transparency</h3>
+                    <h3>How Incident Costs &amp; Risk Are Calculated (Plain English)</h3>
                     <p>
-                      Quantivis evaluates all{" "}
-                      <strong>{activeScenarios.length} active risk areas</strong>{" "}
-                      together across{" "}
-                      <strong>
-                        {DEFAULT_CONFIG.iterations.toLocaleString()} deterministic
-                        iterations
-                      </strong>{" "}
-                      (seed <code>{DEFAULT_CONFIG.seed}</code>, completed in{" "}
-                      <code>{durationMs} ms</code>) in a browser Web Worker. Each
-                      shared control&apos;s annual cost is counted{" "}
-                      <strong>once</strong>, while its risk reduction is summed
-                      across every risk area it protects:
+                      You don&apos;t need statistics to read this. Every incident
+                      cost combines 4 real-world business bills:{" "}
+                      <strong>1) Downtime &amp; lost revenue</strong>,{" "}
+                      <strong>2) Forensics &amp; IT recovery</strong>,{" "}
+                      <strong>3) Regulatory fines &amp; legal</strong>, and{" "}
+                      <strong>4) Direct fraud, extortion, or customer churn</strong>.
                     </p>
                     <ul>
                       <li>
-                        <strong>Sampling:</strong> Each Low/Medium/High/Critical
-                        tier maps to a calibrated range sampled via Modified
-                        PERT (<code>λ = 4</code>). <code>None = 0%</code>.
-                      </li>
-                      <li>
-                        <strong>Per-Risk Events:</strong> Drawn from{" "}
+                        <strong>How we price a Ransomware attack (example):</strong>{" "}
+                        If attackers try roughly <code>1.5×/yr</code> (Medium),
+                        get past current defenses <code>25%</code> of the time
+                        (Medium), and a full core outage costs{" "}
                         <code>
-                          Poisson(TEF × Vulnerability × ∏(1 − Efficacyᵢ))
-                        </code>
-                        , then summed per iteration for Enterprise P90 &amp;
-                        Exceedance.
-                      </li>
-                      <li>
-                        <strong>Enterprise ROSI:</strong>{" "}
+                          {formatCurrency(
+                            impactTiers[2].range.likely,
+                            state.currency,
+                            true
+                          )}
+                        </code>{" "}
+                        (High), your average yearly exposure before new tools is
+                        roughly{" "}
                         <code>
-                          (Total Risk Reduced Across All Risks − Annual OpEx) /
-                          Annual OpEx
+                          1.5 × 25% ×{" "}
+                          {formatCurrency(
+                            impactTiers[2].range.likely,
+                            state.currency,
+                            true
+                          )}{" "}
+                          ≈{" "}
+                          {formatCurrency(
+                            1.5 * 0.25 * impactTiers[2].range.likely,
+                            state.currency,
+                            true
+                          )}
+                          /yr
                         </code>
                         .
+                      </li>
+                      <li>
+                        <strong>Why 10,000 simulations?</strong> Instead of a
+                        single guess, Quantivis rolls the dice{" "}
+                        <strong>
+                          {DEFAULT_CONFIG.iterations.toLocaleString()} times
+                        </strong>{" "}
+                        ({durationMs} ms in your browser). Most simulated years
+                        have 0 attacks, some have 1, and a few unlucky years have
+                        2+. The average is your <strong>Expected Yearly Loss</strong>,
+                        and the worst 1-in-10 year is your{" "}
+                        <strong>P90 Tail Risk</strong>.
+                      </li>
+                      <li>
+                        <strong>Shared Controls:</strong> Each tool&apos;s
+                        annual cost is counted <strong>once</strong>, while its
+                        risk reduction is summed across every risk area it
+                        protects.
                       </li>
                     </ul>
 
@@ -952,11 +1008,12 @@ export function App() {
                       <table className="math-table">
                         <thead>
                           <tr>
-                            <th>Qualitative Tier</th>
-                            <th>Threat Attempts / yr (TEF)</th>
-                            <th>Control Failure Rate (Vuln)</th>
-                            <th>Loss per Incident ({state.currency})</th>
-                            <th>Control Risk Reduction</th>
+                            <th>Tier</th>
+                            <th>What It Means in Real Life (Impact Cost)</th>
+                            <th>Incident Cost Range ({state.currency})</th>
+                            <th>Attempts / yr</th>
+                            <th>Defense Weakness</th>
+                            <th>Control Reduction</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -964,17 +1021,18 @@ export function App() {
                             const vuln = VULNERABILITY_TIERS[idx];
                             const imp = impactTiers[idx];
                             const rr = RISK_REDUCTION_TIERS[idx];
+                            const realLifeExamples = [
+                              "Contained to 1–2 systems, <1 day cleanup, no fine",
+                              "Departmental / channel outage (1–3 days), IR engaged",
+                              "Core service / Ransomware (3–7 days), forensics + fines",
+                              "Bank-wide / systemic outage, major sanctions & churn",
+                            ];
                             return (
                               <tr key={tf.level}>
                                 <td>
                                   <strong>{tf.label}</strong>
                                 </td>
-                                <td>
-                                  <code>{formatRange(tf.range, "attempts")}</code>
-                                </td>
-                                <td>
-                                  <code>{formatRange(vuln.range, "pct")}</code>
-                                </td>
+                                <td>{realLifeExamples[idx]}</td>
                                 <td>
                                   <code>
                                     {formatRange(
@@ -983,6 +1041,12 @@ export function App() {
                                       state.currency
                                     )}
                                   </code>
+                                </td>
+                                <td>
+                                  <code>{formatRange(tf.range, "attempts")}</code>
+                                </td>
+                                <td>
+                                  <code>{formatRange(vuln.range, "pct")}</code>
                                 </td>
                                 <td>
                                   {rr ? (

@@ -1,5 +1,5 @@
 import type { ThreePointEstimate } from "../quantivis_core";
-import { formatCurrency, type CurrencyCode } from "./format";
+import { formatCurrency, USD_TO_NGN, type CurrencyCode } from "./format";
 
 export type QualitativeLevel = "low" | "medium" | "high" | "critical";
 
@@ -90,6 +90,18 @@ export const IMPACT_COST_TIERS: QualitativeOption[] = [
     range: { low: 1_500_000, likely: 5_000_000, high: 15_000_000 },
   },
 ];
+
+export function getImpactCostTiers(currency: CurrencyCode): QualitativeOption[] {
+  if (currency !== "NGN") return IMPACT_COST_TIERS;
+  return IMPACT_COST_TIERS.map((tier) => ({
+    ...tier,
+    range: {
+      low: tier.range.low * USD_TO_NGN,
+      likely: tier.range.likely * USD_TO_NGN,
+      high: tier.range.high * USD_TO_NGN,
+    },
+  }));
+}
 
 export const RISK_REDUCTION_TIERS: QualitativeOption[] = [
   {
