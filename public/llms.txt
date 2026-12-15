@@ -2,6 +2,7 @@
 
 > Open-source, 100% client-side Cyber Investment Intelligence tool that helps CISOs quantify security budget, expenditure, ROSI, and risk exposure using FAIR and Monte Carlo simulation.
 
+- **Live App:** https://oluleke-do.github.io/quantivis/
 - **Repository:** https://github.com/Oluleke-DO/quantivis
 - **Author:** Oluleke (David) Olatunji — https://davidolatunji.com/
 - **License:** MIT

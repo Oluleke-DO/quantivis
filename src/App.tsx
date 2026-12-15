@@ -474,6 +474,16 @@ export function App() {
           >
             <MessageSquarePlus size={15} /> Feedback
           </button>
+
+          <a
+            href="https://github.com/Oluleke-DO/quantivis"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-ghost"
+            title="View Quantivis Source on GitHub"
+          >
+            GitHub ↗
+          </a>
         </div>
       </header>
 
