@@ -1,0 +1,8 @@
+# Quantivis — Cyber Budget & Risk Quantification
+
+> Open-source, 100% client-side Cyber Investment Intelligence tool that helps CISOs quantify security budget, expenditure, ROSI, and risk exposure using FAIR and Monte Carlo simulation.
+
+- **Repository:** https://github.com/Oluleke-DO/quantivis
+- **Author:** Oluleke (David) Olatunji — https://davidolatunji.com/
+- **License:** MIT
+- **Privacy:** All Monte Carlo simulations run locally in the browser via a Web Worker; no financial or risk data leaves the user's machine.
